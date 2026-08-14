@@ -1,0 +1,34 @@
+# ---------------------------------------------------------------------------
+# PRIVATE DATA — never commit. See README, "Your holdings stay private".
+# ---------------------------------------------------------------------------
+data/portfolio.yaml
+data/portfolio.yml
+data/*.private.yaml
+data/*.private.yml
+# `finance add` keeps a .bak of the file it just rewrote — same contents, same secret.
+*.bak
+.privacy-denylist
+.cache/
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---------------------------------------------------------------------------
+# Editors / OS
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

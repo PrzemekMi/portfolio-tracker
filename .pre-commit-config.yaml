@@ -1,0 +1,12 @@
+# Optional: for people who use the `pre-commit` framework.
+# The repo also ships a plain git hook in .githooks/ that needs no extra tooling —
+# see README, "Your holdings stay private". Use either, not both.
+repos:
+  - repo: local
+    hooks:
+      - id: check-private
+        name: block private holdings from being committed
+        entry: python scripts/check_private.py
+        language: system
+        pass_filenames: false
+        always_run: true

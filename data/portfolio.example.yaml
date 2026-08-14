@@ -1,0 +1,62 @@
+# Example portfolio — PUBLIC, safe to commit.
+#
+# Copy to data/portfolio.yaml (which is gitignored) with:  finance init
+#
+# The instruments below are deliberately arbitrary: a committed example that happened
+# to list the maintainer's real holdings would leak them just as effectively as
+# committing the real file.
+
+base_currency: PLN
+
+positions:
+  # A plain US holding bought in two tranches. The app computes the weighted-average
+  # buy price from the lots; you never maintain an average by hand.
+  - id: apple
+    market: nasdaq
+    ticker: AAPL
+    name: Apple Inc.
+    lots:
+      - {date: 2024-05-13, quantity: 12, price: 186.28, currency: USD, fee: 4.95}
+      - {date: 2025-01-20, quantity: 8, price: 223.41, currency: USD, fee: 4.95}
+
+  - id: jnj
+    market: nyse
+    ticker: JNJ
+    name: Johnson & Johnson
+    lots:
+      - {date: 2024-09-02, quantity: 15, price: 165.10, currency: USD, fee: 4.95}
+
+  # Non-USD European venue: quoted in EUR, converted to base_currency for totals.
+  - id: sap
+    market: xetra
+    ticker: SAP
+    name: SAP SE
+    lots:
+      - {date: 2025-02-11, quantity: 10, price: 238.50, currency: EUR, fee: 2.50}
+
+  # Copenhagen quotes in DKK.
+  - id: carlsberg
+    market: xcse
+    ticker: CARL-B
+    name: Carlsberg B
+    lots:
+      - {date: 2025-06-04, quantity: 6, price: 812.00, currency: DKK, fee: 15.00}
+
+  # Physical metal held in GRAMS, while the spot API quotes per troy ounce.
+  # `unit:` is what makes that conversion explicit.
+  - id: silver-coins
+    market: metals_spot
+    ticker: XAG
+    name: Silver coins
+    unit: gram
+    lots:
+      - {date: 2024-03-18, quantity: 500, price: 3.35, currency: PLN}
+
+  # Physical metal held in troy ounces, bought in USD.
+  - id: palladium-bar
+    market: metals_spot
+    ticker: XPD
+    name: Palladium bar 1oz
+    unit: troy_ounce
+    lots:
+      - {date: 2025-07-22, quantity: 1, price: 1180.00, currency: USD, fee: 25.00}

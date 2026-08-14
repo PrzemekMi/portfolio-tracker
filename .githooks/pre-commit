@@ -1,0 +1,15 @@
+#!/bin/sh
+# Blocks commits that would publish private holdings.
+# Enable with:  git config core.hooksPath .githooks   (or: finance install-hooks)
+
+if command -v python >/dev/null 2>&1; then
+    PY=python
+elif command -v python3 >/dev/null 2>&1; then
+    PY=python3
+else
+    echo "pre-commit: no python interpreter found; cannot run the privacy check." >&2
+    echo "Refusing the commit rather than risking a leak. Use --no-verify to override." >&2
+    exit 1
+fi
+
+exec "$PY" "$(dirname "$0")/../scripts/check_private.py"

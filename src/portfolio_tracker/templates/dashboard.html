@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% set base = view.base_currency %}
+{% block title %}Portfolio — {{ view.market_value_base | money }} {{ base }}{% endblock %}
+
+{% block content %}
+<header class="summary">
+  <div class="totals">
+    <div class="total">
+      <span class="label">Value</span>
+      <span class="figure">{{ view.market_value_base | money }} <em>{{ base }}</em></span>
+    </div>
+    <div class="total">
+      <span class="label">Cost</span>
+      <span class="figure muted">{{ view.cost_base | money }} <em>{{ base }}</em></span>
+    </div>
+    <div class="total">
+      <span class="label">Profit / loss</span>
+      <span class="figure {{ view.pl_base | plclass }}">
+        {{ view.pl_base | signed }} <em>{{ base }}</em>
+        <small>{{ view.pl_pct | pct }}</small>
+      </span>
+    </div>
+  </div>
+
+  <nav class="controls">
+    <a class="{{ 'on' if group_by == 'kind' }}" href="?group_by=kind{{ '&offline=true' if offline }}">by class</a>
+    <a class="{{ 'on' if group_by == 'market' }}" href="?group_by=market{{ '&offline=true' if offline }}">by market</a>
+    <a href="?group_by={{ group_by }}&amp;refresh=true">refresh prices</a>
+    {% if view.stale %}<span class="badge stale">cached prices</span>{% endif %}
+    {% if offline %}<span class="badge">offline</span>{% endif %}
+  </nav>
+</header>
+
+{% if view.warnings %}
+<section class="warnings">
+  <h2>Warnings</h2>
+  <ul>{% for warning in view.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<section>
+  <h2>Holdings</h2>
+  <table class="holdings">
+    <thead>
+      <tr>
+        <th>Holding</th>
+        <th class="num">Qty</th>
+        <th class="num">Avg buy<br><small>{{ base }}/unit</small></th>
+        <th class="num">Price<br><small>{{ base }}/unit</small></th>
+        <th class="num">Cost<br><small>{{ base }}</small></th>
+        <th class="num">Value<br><small>{{ base }}</small></th>
+        <th class="num">P/L<br><small>{{ base }}</small></th>
+        <th class="num">P/L %</th>
+        <th class="num">Weight</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in positions %}
+      <tr>
+        <td>
+          <span class="name">{{ p.display_name }}</span>
+          <span class="sub">{{ p.ticker }} @ {{ p.market_name }}</span>
+          {% if p.stale %}<span class="badge stale">cached</span>{% endif %}
+          {% if p.error %}<span class="sub err">{{ p.error }}</span>{% endif %}
+        </td>
+        <td class="num">{{ p.quantity | qty(p.unit) }}</td>
+        <td class="num">{{ p.avg_buy_price_base | price }}</td>
+        <td class="num">
+          {{ p.price_base | price }}
+          {% if p.price_native is not none and p.quote_currency != base %}
+          <span class="sub">{{ p.price_native | price }} {{ p.quote_currency }}</span>
+          {% endif %}
+        </td>
+        <td class="num">{{ p.cost_base | money }}</td>
+        <td class="num">{{ p.market_value_base | money }}</td>
+        <td class="num {{ p.pl_base | plclass }}">{{ p.pl_base | signed }}</td>
+        <td class="num {{ p.pl_base | plclass }}">{{ p.pl_pct | pct }}</td>
+        <td class="num">
+          {{ p.weight_pct | share }}
+          <span class="bar"><span style="width: {{ (p.weight_pct or 0) | float | round(2) }}%"></span></span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th>Total</th>
+        <td colspan="3"></td>
+        <td class="num">{{ view.cost_base | money }}</td>
+        <td class="num">{{ view.market_value_base | money }}</td>
+        <td class="num {{ view.pl_base | plclass }}">{{ view.pl_base | signed }}</td>
+        <td class="num {{ view.pl_base | plclass }}">{{ view.pl_pct | pct }}</td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+</section>
+
+<section>
+  <h2>By {{ group_heading | lower }}</h2>
+  <table class="groups">
+    <thead>
+      <tr>
+        <th>{{ group_heading }}</th>
+        <th class="num">Cost {{ base }}</th>
+        <th class="num">Value {{ base }}</th>
+        <th class="num">P/L</th>
+        <th class="num">P/L %</th>
+        <th class="num">Weight</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for g in groups %}
+      <tr>
+        <td>{{ g.label }}</td>
+        <td class="num">{{ g.cost_base | money }}</td>
+        <td class="num">{{ g.market_value_base | money }}</td>
+        <td class="num {{ g.pl_base | plclass }}">{{ g.pl_base | signed }}</td>
+        <td class="num {{ g.pl_base | plclass }}">{{ g.pl_pct | pct }}</td>
+        <td class="num">
+          {{ g.weight_pct | share }}
+          <span class="bar"><span style="width: {{ (g.weight_pct or 0) | float | round(2) }}%"></span></span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="lots">
+  <h2>Buy lots</h2>
+  {% for p in positions %}
+  <details>
+    <summary>{{ p.display_name }} <span class="sub">{{ p.lots | length }} lot(s)</span></summary>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th class="num">Qty</th><th class="num">Price</th>
+          <th class="num">Fee</th><th>Cur</th><th class="num">FX</th><th>FX date</th>
+          <th class="num">Cost {{ base }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for valued in p.lots %}
+        <tr>
+          <td>{{ valued.lot.date }}</td>
+          <td class="num">{{ valued.lot.quantity | qty(p.unit) }}</td>
+          <td class="num">{{ valued.lot.price | price }}</td>
+          <td class="num">{{ valued.lot.fee | money }}</td>
+          <td>{{ valued.lot.currency }}</td>
+          <td class="num">{{ valued.fx_rate | money(places=4) }}</td>
+          <td>{{ valued.fx_date or "-" }}</td>
+          <td class="num">{{ valued.cost_base | money }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+  {% endfor %}
+</section>
+
+<footer>
+  base {{ base }}
+  {% if view.fx_as_of %}&middot; NBP rates {{ view.fx_as_of }}{% endif %}
+  &middot; generated {{ view.generated_at.strftime("%Y-%m-%d %H:%M") }}
+  &middot; <a href="/api/portfolio">JSON</a>
+</footer>
+{% endblock %}

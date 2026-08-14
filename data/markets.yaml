@@ -1,0 +1,117 @@
+# Market / venue registry — PUBLIC, safe to commit.
+#
+# This file is the reusable half of the project: it teaches the app how to build a
+# price-API symbol for a given exchange, and which currency that exchange quotes in.
+# It says nothing about which instruments anyone actually owns.
+#
+# To support a new exchange, add one entry here — no code change needed.
+#
+# Fields
+#   id              key referenced by `market:` in your portfolio file
+#   name            human-readable label
+#   kind            equity | metal   (drives how quantity is interpreted)
+#   provider        which price provider to ask (see src/portfolio_tracker/providers/)
+#   symbol_template how to turn a ticker into the provider's symbol
+#   currency        currency the venue quotes in; used when the provider omits it
+#   price_divisor   optional, default 1 — divide the raw quote by this
+#   quote_unit      optional — unit the quote refers to (metals: troy_ounce)
+
+markets:
+  # --- United States ------------------------------------------------------
+  - id: nasdaq
+    name: NASDAQ
+    kind: equity
+    provider: yahoo
+    symbol_template: "{ticker}"
+    currency: USD
+
+  - id: nyse
+    name: NYSE
+    kind: equity
+    provider: yahoo
+    symbol_template: "{ticker}"
+    currency: USD
+
+  # --- Europe -------------------------------------------------------------
+  - id: xcse
+    name: Nasdaq Copenhagen
+    kind: equity
+    provider: yahoo
+    symbol_template: "{ticker}.CO"
+    currency: DKK
+
+  - id: xetra
+    name: XETRA (Frankfurt)
+    kind: equity
+    provider: yahoo
+    symbol_template: "{ticker}.DE"
+    currency: EUR
+
+  - id: euronext_amsterdam
+    name: Euronext Amsterdam
+    kind: equity
+    provider: yahoo
+    symbol_template: "{ticker}.AS"
+    currency: EUR
+
+  - id: euronext_paris
+    name: Euronext Paris
+    kind: equity
+    provider: yahoo
+    symbol_template: "{ticker}.PA"
+    currency: EUR
+
+  - id: borsa_italiana
+    name: Borsa Italiana (Milan)
+    kind: equity
+    provider: yahoo
+    symbol_template: "{ticker}.MI"
+    currency: EUR
+
+  - id: six
+    name: SIX Swiss Exchange
+    kind: equity
+    provider: yahoo
+    symbol_template: "{ticker}.SW"
+    currency: CHF
+
+  - id: xsto
+    name: Nasdaq Stockholm
+    kind: equity
+    provider: yahoo
+    symbol_template: "{ticker}.ST"
+    currency: SEK
+
+  - id: xosl
+    name: Oslo Børs
+    kind: equity
+    provider: yahoo
+    symbol_template: "{ticker}.OL"
+    currency: NOK
+
+  - id: lse
+    name: London Stock Exchange
+    kind: equity
+    provider: yahoo
+    symbol_template: "{ticker}.L"
+    currency: GBP
+    # Yahoo quotes most LSE lines in pence, not pounds. Without this divisor
+    # every London holding would read 100x too high.
+    price_divisor: 100
+
+  - id: gpw
+    name: GPW Warsaw
+    kind: equity
+    provider: yahoo
+    symbol_template: "{ticker}.WA"
+    currency: PLN
+
+  # --- Commodities --------------------------------------------------------
+  - id: metals_spot
+    name: Precious metals (spot)
+    kind: metal
+    provider: metals
+    # Tickers: XAU gold, XAG silver, XPT platinum, XPD palladium
+    symbol_template: "{ticker}"
+    currency: USD
+    quote_unit: troy_ounce
